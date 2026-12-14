@@ -1,0 +1,11 @@
+# Rails Action Cable socket fixture
+
+[Commitkin](https://www.commitkin.com) runs one unchanged Rails test against the [websocket-driver demo](https://github.com/commitkin/demo-websocket-driver-actioncable). This independent replay concerns the mock request in [Rails #59835](https://github.com/rails/rails/pull/59835). It exercises neither a real browser nor the rest of the Rails suite.
+
+## Inputs
+
+- [Rails 32cec215](https://github.com/rails/rails/tree/32cec215162d9e290ba13508e80c030823173b36) supplies the original socket test, test helper, stubs, support files, Rails Minitest plugin, and the libraries and gemspecs for Action Cable, Action Pack, Action View and Active Support. The focused Rake task adds the test and plugin load paths. Run `bundle exec rake test TESTOPTS=--include=test_on_connection_open` inside Commitkin. A post-test probe checks the actual driver and native mask extension.
+- The focused bundle starts from the Rails lockfile, trimming unrelated gems and using Ruby 3.4.8 and Bundler 2.6.9 on x86-64 Linux. It retains the locked 0.7.7 driver for discovery and Action Cable’s >= 0.6.1 requirement. Commitkin substitutes a freshly packaged gem for every attempt.
+- The one retained dependency we changed is websocket-extensions. [The parent](https://github.com/faye/websocket-driver-ruby/commit/31188c15cfbbb684f0dbd65192d95da14a6e9070) passes max_length to its constructor in Hybi. Rails’ locked 0.1.5 raises an unrelated argument error there. We pin 0.2.0 for every attempt, as required by the [later release](https://github.com/faye/websocket-driver-ruby/commit/2150ea71f86a9c757cce26ecf214fe42a7383fcd).
+- The producer omits upstream CI. Its complete change is [d2152940](https://github.com/faye/websocket-driver-ruby/commit/d2152940fae66b9093db93256db7ebff0b70247e) on November 15. Both source builds declare 0.8.2. The 0.9.0 release on November 16 included additional changes. Build setup fixes SOURCE_DATE_EPOCH to the change time for reproducible gem archives, leaving versions and runtime files untouched.
+- The separate offline control applies only [the open_socket hunk](https://github.com/rails/rails/commit/8b5af639242b28f4e2c1c4f29417f3a46f025b91) to the same test file. It supplies the WebSocket version and key. The other socket test and its closing handshake are outside the replay.
