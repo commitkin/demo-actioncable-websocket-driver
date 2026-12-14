@@ -1,0 +1,70 @@
+Separate offline control using the exact candidate gem from the local comparison
+The archive SHA-256 also matches both proposed-merge attempts in comparison.log.
+Rails 32cec215162d9e290ba13508e80c030823173b36
+Consumer commitkin/demo-actioncable-websocket-driver 8d4671e5b302e244a27faec19b2b24dbc8d07381
+Gemfile.lock SHA-256 54240a08ff0e5faca32ff3be464d9980219fbb83302f54ea0a9418f2dc36cafc
+Ruby 3.4.8, Bundler 2.6.9, x86-64 Linux, websocket-extensions 0.2.0
+ruby:3.4.8-bookworm@sha256:414d93f64867bcb587aefa61cb77141a2464f0bb9cff30a05044c6341c0a9450
+bundle exec rake test TESTOPTS=--include=test_on_connection_open
+
+The local run used Commitkin's runner/assets/suite.rb, an independently prepared
+bundle at /bundle and a fresh network-disabled container per test. The dependency
+digest includes local paths and installed files. It differs from Actions but was
+constant for the local base, both failures and control. The lockfile is unchanged.
+The only consumer change was the open_socket hunk from Rails
+8b5af639242b28f4e2c1c4f29417f3a46f025b91. No runtime change.
+
+--- a/actioncable/test/server/socket_test.rb
++++ b/actioncable/test/server/socket_test.rb
+@@ -286,7 +286,8 @@
+   private
+     def open_socket
+       env = Rack::MockRequest.env_for "/test", "HTTP_CONNECTION" => "upgrade", "HTTP_UPGRADE" => "websocket",
+-        "HTTP_HOST" => "localhost", "HTTP_ORIGIN" => "http://rubyonrails.com"
++        "HTTP_HOST" => "localhost", "HTTP_ORIGIN" => "http://rubyonrails.com",
++        "HTTP_SEC_WEBSOCKET_VERSION" => "13", "HTTP_SEC_WEBSOCKET_KEY" => "dGhlIHNhbXBsZSBub25jZQ=="
+
+       ActionCable::Server::Socket.new(@server, env)
+     end
+
+Local comparison excerpts before the patch
+=== base ===
+COMMITKIN_BUNDLE {"installed":"5f80c0a0183e24616288d1a270968057eb9245849844387d98e881a07cde199e","dependencies":"523d9ab00ed07688da56334a3ebd032eeee9f181684d7e7f15c583ad0caf9387","artifact":"5f80c0a0183e24616288d1a270968057eb9245849844387d98e881a07cde199e"}
+1 runs, 4 assertions, 0 failures, 0 errors, 0 skips
+native=/tmp/commitkin-gem-20261214-1-7hc08x/gems/websocket-driver-0.8.2/lib/websocket_mask.so gem_sha256=5f80c0a0183e24616288d1a270968057eb9245849844387d98e881a07cde199e
+socket_test.rb sha256=38d2932847ef7a93174229b6d396c9b0147dfb1d7a58d649304a8e16cd8138ed
+=== candidate ===
+COMMITKIN_BUNDLE {"installed":"7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0","dependencies":"523d9ab00ed07688da56334a3ebd032eeee9f181684d7e7f15c583ad0caf9387","artifact":"7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0"}
+Expected process! to be called 1 times, but was called 0 times.
+1 runs, 1 assertions, 1 failures, 0 errors, 0 skips
+native=/tmp/commitkin-gem-20261214-1-kqkk7o/gems/websocket-driver-0.8.2/lib/websocket_mask.so gem_sha256=7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0
+socket_test.rb sha256=38d2932847ef7a93174229b6d396c9b0147dfb1d7a58d649304a8e16cd8138ed
+=== retry ===
+COMMITKIN_BUNDLE {"installed":"7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0","dependencies":"523d9ab00ed07688da56334a3ebd032eeee9f181684d7e7f15c583ad0caf9387","artifact":"7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0"}
+Expected process! to be called 1 times, but was called 0 times.
+1 runs, 1 assertions, 1 failures, 0 errors, 0 skips
+native=/tmp/commitkin-gem-20261214-1-lq1e3r/gems/websocket-driver-0.8.2/lib/websocket_mask.so gem_sha256=7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0
+socket_test.rb sha256=38d2932847ef7a93174229b6d396c9b0147dfb1d7a58d649304a8e16cd8138ed
+
+=== Control after the patch ===
+Building native extensions. This could take a while...
+Successfully installed websocket-driver-0.8.2
+1 gem installed
+Resolving dependencies...
+Using websocket-driver 0.8.2 (was 0.7.7) from source at `/tmp/commitkin-gem-20261214-1-7isam9/gems/websocket-driver-0.8.2`
+Bundle complete! 6 Gemfile dependencies, 42 gems now installed.
+Bundled gems are installed into `/bundle`
+COMMITKIN_BUNDLE {"installed":"7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0","dependencies":"523d9ab00ed07688da56334a3ebd032eeee9f181684d7e7f15c583ad0caf9387","artifact":"7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0"}
+COMMITKIN_TEST_START
+Run options: --include=test_on_connection_open --seed 32786
+
+# Running:
+
+.
+
+Finished in 0.161536s, 6.1906 runs/s, 24.7622 assertions/s.
+1 runs, 4 assertions, 0 failures, 0 errors, 0 skips
+ruby 3.4.8 (2025-12-17 revision 995b59f666) +PRISM [x86_64-linux]
+driver=/tmp/commitkin-gem-20261214-1-7isam9/gems/websocket-driver-0.8.2/lib/websocket/driver.rb sha256=f9d714ebbc1540b65ea8cc96f55f90d8e4f8a3e669c41391ae8e9df40e99a223
+native=/tmp/commitkin-gem-20261214-1-7isam9/gems/websocket-driver-0.8.2/lib/websocket_mask.so gem_sha256=7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0
+socket_test.rb sha256=846e12370393b9f572dd842e500dcc36fe6e05e8b3f7d197c70c88519f03e887

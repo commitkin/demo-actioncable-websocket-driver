@@ -1,0 +1,109 @@
+Production Commitkin / downstream compatibility (App 2043789)
+https://github.com/commitkin/demo-websocket-driver-actioncable/pull/1/checks?check_run_id=151672853557
+Comparison 01a274b3-9638-7e04-9747-545178f63f2b
+Consumer workflow 49295273704, execution 01a274b3-9644-75e5-99f8-f921112a59fd
+The workflow successfully reported a new regression. The check on the PR head failed as expected.
+
+Upstream faye/websocket-driver-ruby -> commitkin/demo-websocket-driver-actioncable
+31188c15cfbbb684f0dbd65192d95da14a6e9070 -> base 4d9d7aeccd0b6bac6ba3222766b8289f2599e80a
+d2152940fae66b9093db93256db7ebff0b70247e -> head d786bb8ed3e62fde0a7d482e573b40ea54b22d2a
+Proposed merge 91ceb22d9acfa141dde53771e90afd1a8e247061 has the head tree 5d55e9c8e15862f1a4664b9faa19b43ee743b880
+Both gemspecs report 0.8.2. The tagged 0.9.0 release contains later changes.
+Rails 32cec215162d9e290ba13508e80c030823173b36
+Consumer commitkin/demo-actioncable-websocket-driver 8d4671e5b302e244a27faec19b2b24dbc8d07381
+Gemfile.lock SHA-256 54240a08ff0e5faca32ff3be464d9980219fbb83302f54ea0a9418f2dc36cafc
+Ruby 3.4.8, Bundler 2.6.9, x86-64 Linux, websocket-extensions 0.2.0
+ruby:3.4.8-bookworm@sha256:414d93f64867bcb587aefa61cb77141a2464f0bb9cff30a05044c6341c0a9450
+bundle exec rake test TESTOPTS=--include=test_on_connection_open
+
+Workflow excerpts in order, trimmed to the offline installs, test output and loaded files.
+Step prefixes, timestamps, unrelated setup and Rake wrapper backtraces omitted.
+
+=== Base ===
+Building native extensions. This could take a while...
+Successfully installed websocket-driver-0.8.2
+1 gem installed
+Resolving dependencies...
+Using websocket-driver 0.8.2 (was 0.7.7) from source at `/tmp/commitkin-gem-20261214-1-3xroq1/gems/websocket-driver-0.8.2`
+Bundle complete! 6 Gemfile dependencies, 42 gems now installed.
+Use `bundle info [gemname]` to see where a bundled gem is installed.
+COMMITKIN_BUNDLE {"installed":"5f80c0a0183e24616288d1a270968057eb9245849844387d98e881a07cde199e","dependencies":"866985925d0216ba728187120b7978a8fe4f8e43f0f191a92e8c9f50af52fed4","artifact":"5f80c0a0183e24616288d1a270968057eb9245849844387d98e881a07cde199e"}
+COMMITKIN_TEST_START
+Run options: --include=test_on_connection_open --seed 62714
+
+# Running:
+
+.
+
+Finished in 0.128485s, 7.7830 runs/s, 31.1321 assertions/s.
+1 runs, 4 assertions, 0 failures, 0 errors, 0 skips
+ruby 3.4.8 (2025-12-17 revision 995b59f666) +PRISM [x86_64-linux]
+driver=/tmp/commitkin-gem-20261214-1-3xroq1/gems/websocket-driver-0.8.2/lib/websocket/driver.rb sha256=f75295e752d0b2de9497c9f5d43309d39f878b2132b00c9751f9d3d8c473a788
+native=/tmp/commitkin-gem-20261214-1-3xroq1/gems/websocket-driver-0.8.2/lib/websocket_mask.so gem_sha256=5f80c0a0183e24616288d1a270968057eb9245849844387d98e881a07cde199e
+socket_test.rb sha256=38d2932847ef7a93174229b6d396c9b0147dfb1d7a58d649304a8e16cd8138ed
+
+=== Proposed merge ===
+Building native extensions. This could take a while...
+Successfully installed websocket-driver-0.8.2
+1 gem installed
+Resolving dependencies...
+Using websocket-driver 0.8.2 (was 0.7.7) from source at `/tmp/commitkin-gem-20261214-1-t9lqet/gems/websocket-driver-0.8.2`
+Bundle complete! 6 Gemfile dependencies, 42 gems now installed.
+Use `bundle info [gemname]` to see where a bundled gem is installed.
+COMMITKIN_BUNDLE {"installed":"7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0","dependencies":"866985925d0216ba728187120b7978a8fe4f8e43f0f191a92e8c9f50af52fed4","artifact":"7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0"}
+COMMITKIN_TEST_START
+Run options: --include=test_on_connection_open --seed 17185
+
+# Running:
+
+F
+
+Failure:
+ActionCable::Server::SocketTest#test_on_connection_open [actioncable/test/server/socket_test.rb:110]:
+Expected process! to be called 1 times, but was called 0 times.
+Expected: 1
+  Actual: 0
+
+bin/rails test actioncable/test/server/socket_test.rb:103
+
+
+
+Finished in 0.129941s, 7.6958 runs/s, 7.6958 assertions/s.
+1 runs, 1 assertions, 1 failures, 0 errors, 0 skips
+ruby 3.4.8 (2025-12-17 revision 995b59f666) +PRISM [x86_64-linux]
+driver=/tmp/commitkin-gem-20261214-1-t9lqet/gems/websocket-driver-0.8.2/lib/websocket/driver.rb sha256=f9d714ebbc1540b65ea8cc96f55f90d8e4f8a3e669c41391ae8e9df40e99a223
+native=/tmp/commitkin-gem-20261214-1-t9lqet/gems/websocket-driver-0.8.2/lib/websocket_mask.so gem_sha256=7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0
+socket_test.rb sha256=38d2932847ef7a93174229b6d396c9b0147dfb1d7a58d649304a8e16cd8138ed
+
+=== Proposed merge retry ===
+Building native extensions. This could take a while...
+Successfully installed websocket-driver-0.8.2
+1 gem installed
+Resolving dependencies...
+Using websocket-driver 0.8.2 (was 0.7.7) from source at `/tmp/commitkin-gem-20261214-1-w97g5r/gems/websocket-driver-0.8.2`
+Bundle complete! 6 Gemfile dependencies, 42 gems now installed.
+Use `bundle info [gemname]` to see where a bundled gem is installed.
+COMMITKIN_BUNDLE {"installed":"7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0","dependencies":"866985925d0216ba728187120b7978a8fe4f8e43f0f191a92e8c9f50af52fed4","artifact":"7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0"}
+COMMITKIN_TEST_START
+Run options: --include=test_on_connection_open --seed 7791
+
+# Running:
+
+F
+
+Failure:
+ActionCable::Server::SocketTest#test_on_connection_open [actioncable/test/server/socket_test.rb:110]:
+Expected process! to be called 1 times, but was called 0 times.
+Expected: 1
+  Actual: 0
+
+bin/rails test actioncable/test/server/socket_test.rb:103
+
+
+
+Finished in 0.128755s, 7.7667 runs/s, 7.7667 assertions/s.
+1 runs, 1 assertions, 1 failures, 0 errors, 0 skips
+ruby 3.4.8 (2025-12-17 revision 995b59f666) +PRISM [x86_64-linux]
+driver=/tmp/commitkin-gem-20261214-1-w97g5r/gems/websocket-driver-0.8.2/lib/websocket/driver.rb sha256=f9d714ebbc1540b65ea8cc96f55f90d8e4f8a3e669c41391ae8e9df40e99a223
+native=/tmp/commitkin-gem-20261214-1-w97g5r/gems/websocket-driver-0.8.2/lib/websocket_mask.so gem_sha256=7349f16e40f17b19a23bf5df1f21ffde77fe91a9c81b55f56e5cfd81ad733ad0
+socket_test.rb sha256=38d2932847ef7a93174229b6d396c9b0147dfb1d7a58d649304a8e16cd8138ed
