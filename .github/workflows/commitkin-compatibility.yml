@@ -48,7 +48,7 @@ jobs:
       COMMITKIN_RUBYGEMS_SETUP: ""
       # Fix gem archive timestamps at the introducing commit for a byte-identical offline control.
       COMMITKIN_RUBYGEMS_BUILD_SETUP: "sed -i '1i ENV[\"SOURCE_DATE_EPOCH\"] = \"1794765759\"' websocket-driver.gemspec"
-      COMMITKIN_BINARY_SHA256: dfabe0bb8e047bace9502256c53a85b44569145f65c52b1cec4f3a63148eeee9
+      COMMITKIN_BINARY_SHA256: 8f25de314bd5b691a9bcc72fa2a977071c0e656a4e548a369476e5d92842ec99
     steps:
       - name: Run downstream tests
         shell: bash
